@@ -36,6 +36,12 @@ canvas{width:100%;height:auto;border-radius:8px;border:1px solid var(--bd)}
     <div id="fields"></div>
     <div class="chk"><input type="checkbox" id="clean"><span>底图已无文字（不覆盖原有文字）</span></div>
     <button id="dl">⬇ 下载海报</button>
+    <hr style="border:0;border-top:1px solid var(--bd);margin:16px 0 4px">
+    <label>Make Webhook 网址（只保存在这台电脑的浏览器，不会上传到 GitHub）</label>
+    <input id="hook" placeholder="https://hook.make.com/xxxx">
+    <div class="chk"><input type="checkbox" id="withImg" checked><span>同时发送海报图片</span></div>
+    <button id="tg">✈ 发送到 Telegram</button>
+    <div id="tgs" style="font-size:13px;margin-top:8px"></div>
   </div>
   <div class="right">
     <div class="card"><canvas id="cv"></canvas></div>
@@ -154,6 +160,28 @@ $('cp').onclick=async()=>{
 $('dl').onclick=()=>{
   cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);
     a.download=`${P[cur].name}_${vals.date||'poster'}.png`;a.click()},'image/png')};
+const LS='daovest_hook';
+try{$('hook').value=localStorage.getItem(LS)||''}catch(e){}
+$('hook').onchange=()=>{try{localStorage.setItem(LS,$('hook').value.trim())}catch(e){}};
+function tgText(){
+  if(!P[cur].copy)return '';
+  const k=copies['Telegram 版']!==undefined?'Telegram 版':Object.keys(copies)[0];
+  return edits[k]!==undefined?edits[k]:copies[k];
+}
+$('tg').onclick=async()=>{
+  const url=$('hook').value.trim(),st=$('tgs');
+  if(!url.startsWith('https://')){st.textContent='请先填写 Make Webhook 网址';return}
+  const text=tgText(),withImg=$('withImg').checked;
+  if(!text&&!withImg){st.textContent='没有可发送的内容';return}
+  if(!confirm('确定发送到 Telegram？\n\n海报：'+P[cur].name+'\n图片：'+(withImg?'有':'无')+'\n文案：'+(text?text.slice(0,60)+'…':'无')))return;
+  const fd=new FormData();
+  fd.append('type',P[cur].name);fd.append('text',text);
+  if(withImg){const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92));fd.append('poster',b,'poster.jpg')}
+  $('tg').disabled=true;st.textContent='发送中…';
+  try{await fetch(url,{method:'POST',body:fd,mode:'no-cors'});st.textContent='已提交 ✓ 请到 Telegram 群确认是否收到'}
+  catch(e){st.textContent='发送失败，请检查网络和 Webhook 网址'}
+  setTimeout(()=>$('tg').disabled=false,3000);
+};
 buildFields();
 </script>
 </body>
