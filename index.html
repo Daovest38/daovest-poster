@@ -67,7 +67,7 @@ const P={
           {id:'topic',label:'主题',type:'text',def:'崩盘交易'}],
   boxes:[{x:485,y:803,w:490,h:78,ax:488,size:52,t:v=>{const o=D(v.date);return `${o.m}月${o.d}号（星期${o.w}）`}},
          {x:485,y:1183,w:490,h:78,ax:488,size:52,t:v=>v.topic}],
-  copy:v=>{const fb=`@everyone 大家好，\n同学好，\n敬请留意，如果您还没有完成全方位课程的 DAY ${v.day} 课程，请检查一下您的电邮，行政已经发出注册上课的电邮。\n如果您想温故知新，欢迎报名重复上课。\n重复上课报名链接：https://forms.gle/bCEDVWDuVCa3Xp6B6\n\n请学员们在星期四之前安排时间，并完成上课注册，感谢您的配合。\n如需协助，请联系行政：019-501 6836\n祝您生活顺心，投资顺利。\n朝阳`;
+  copy:v=>{const fb=`@everyone 大家好，\n同学好，\n敬请留意，\n今天全方位的课程主题是：${v.topic}\n\n如果您还没有完成此全方位课程，请检查一下您的电邮，行政已经发出注册上课的电邮。\n如果您想温故知新，欢迎报名重复上课。\n重复上课报名链接：https://forms.gle/bCEDVWDuVCa3Xp6B6\n\n请学员们在星期四之前安排时间，并完成上课注册，感谢您的配合。\n如需协助，请联系行政：019-501 6836\n祝您生活顺心，投资顺利。\n朝阳`;
     return {'Facebook 版':fb,'Telegram 版':fb.replace('@everyone 大家好，','大家好，')}}},
  yz:{name:'赢在起跑线',img:'assets/yingzai',
   fields:[{id:'date',label:'日期',type:'date',def:'2026-09-13'},
